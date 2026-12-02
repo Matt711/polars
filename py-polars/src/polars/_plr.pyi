@@ -5,6 +5,8 @@ from typing import Any, Literal, TypeAlias, overload
 
 from numpy.typing import NDArray
 
+from polars import _expr_nodes as _expr_nodes
+from polars import _ir_nodes as _ir_nodes
 from polars._typing import ArrowSchemaExportable
 from polars.io.delta._sink import DeltaSinkState
 from polars.io.iceberg._sink import IcebergSinkState
@@ -16,7 +18,6 @@ from polars.lazyframe.resolver._resolver import LazyFrameResolver
 __version__: str
 _BUILD_COMMIT: str
 __build__: Any
-_ir_nodes: Any
 _allocator: Any
 _debug: bool
 RUNTIME_REPR: str
@@ -702,7 +703,7 @@ class PyDataFrame:
     def shrink_to_fit(self) -> None: ...
     def hash_rows(self, seed: int) -> PySeries: ...
     def transpose(
-        self, keep_names_as: str | None, column_names: None | str | Sequence[str]
+        self, keep_names_as: str | None, column_names: str | Sequence[str] | None
     ) -> PyDataFrame: ...
     def upsample(
         self,
