@@ -1,13 +1,37 @@
 # Node classes the visitor returns, from `polars-python/.../visitor/nodes.rs`.
 
-from typing import Any
+import typing
+from typing import Any, TypeAlias
 
-from polars._expr_nodes import GroupbyOptions
+from polars._expr_nodes import GroupbyOptions, Operator
 from polars._plr import (
     ExtraColumnsPolicy,
     MissingColumnsPolicy,
     PyDataFrame,
     PyExprIR,
+)
+
+# How a join is performed. A plain join is a bare name. Other joins add details:
+# fused or nested loop joins add a tag, inequality joins add their operators, and
+# as-of joins add strategy, tolerance, the by columns and two flags.
+JoinHow: TypeAlias = (
+    str
+    | tuple[str, str]
+    | tuple[str, Operator, Operator | None]
+    | tuple[
+        str, str, object, str | None, list[str] | None, list[str] | None, bool, bool
+    ]
+)
+
+# The payload of a MapFunction node. The first element names the function.
+MapFunctionData: TypeAlias = (
+    tuple[typing.Literal["unnest"], list[str], str | None]
+    | tuple[typing.Literal["rechunk"]]
+    | tuple[typing.Literal["explode"], list[str], bool, bool]
+    | tuple[typing.Literal["unpivot"], list[str], list[str], str, str]
+    | tuple[typing.Literal["row_index"], str, int]
+    | tuple[typing.Literal["fast_count"], list[str], object, str | None]
+    | tuple[typing.Literal["hint_sorted"], list[tuple[str, bool, bool]]]
 )
 
 class PythonScan:
@@ -138,7 +162,9 @@ class Join:
     @property
     def predicate(self) -> PyExprIR | None: ...
     @property
-    def options(self) -> Any: ...
+    def options(
+        self,
+    ) -> tuple[JoinHow, bool, tuple[int, int] | None, str, bool, str]: ...
 
 class MergeSorted:
     @property
@@ -168,13 +194,13 @@ class Distinct:
     @property
     def input(self) -> int: ...
     @property
-    def options(self) -> Any: ...
+    def options(self) -> tuple[str, list[str] | None, bool, tuple[int, int] | None]: ...
 
 class MapFunction:
     @property
     def input(self) -> int: ...
     @property
-    def function(self) -> Any: ...
+    def function(self) -> MapFunctionData: ...
 
 class Union:
     @property
@@ -190,10 +216,10 @@ class HConcat:
     @property
     def inputs(self) -> list[int]: ...
     @property
-    def options(self) -> Any: ...
+    def options(self) -> tuple[bool, bool, bool]: ...
 
 class Sink:
     @property
     def input(self) -> int: ...
     @property
-    def payload(self) -> Any: ...
+    def payload(self) -> str: ...
