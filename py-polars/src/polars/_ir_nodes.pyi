@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from polars._expr_nodes import GroupbyOptions
 from polars._plr import (
     ExtraColumnsPolicy,
     MissingColumnsPolicy,
@@ -79,7 +80,7 @@ class DataFrameScan:
     @property
     def df(self) -> PyDataFrame: ...
     @property
-    def projection(self) -> Any: ...
+    def projection(self) -> list[str] | None: ...
     @property
     def selection(self) -> PyExprIR | None: ...
 
@@ -123,7 +124,7 @@ class GroupBy:
     @property
     def maintain_order(self) -> bool: ...
     @property
-    def options(self) -> Any: ...
+    def options(self) -> GroupbyOptions: ...
 
 class Join:
     @property
